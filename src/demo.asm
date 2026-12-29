@@ -55,6 +55,7 @@ demo:
 .game_loop:
   call wait_vsync        ; Spin until vblank is fired
 .vblank_trace_start:
+  ld a, NUM_SPRITES
   call loadSpriteAttributes
   call flip_page
 .vblank_trace_end:

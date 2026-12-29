@@ -47,34 +47,6 @@ loadSpriteColors:
   ret
 
 
-; ==============================================================================
-; Routine:      loadSpriteAttributes
-; Description:  Transfers Shadow RAM to VRAM. 
-; This routine 2,775 T-states (cycles), approximately 0.775 milliseconds
-; (or 775 microseconds).
-; ==============================================================================
-loadSpriteAttributes:
-  ld hl, shadow_sat      ; Source RAM
-  ld c, VDP_DATA_PORT           ; VDP data port
-
-  di
-  ; Set VRAM address: low byte
-  ld a, VRAM_SPR_ATTRIBS and $FF
-  out (VDP_CONTROL_PORT), a
-
-  ; Set VRAM address: high byte 
-  ld a, VRAM_SPR_ATTRIBS / 256  ; Load the raw high byte (e.g. $76)
-  and $3F                       ; Clear top 2 bits (safety mask)
-  or $40                        ; Set bit 6 to enable VDP WRITE mode
-  out (VDP_CONTROL_PORT), a
-  ei
-
-  ; ld b, 2*4  ; 2 sprites (4 bytes each)
-  ld b, NUM_SPRITES * 4
-  otir          ; Output (HL) -> PORT C, HL++, B--
-  ret
-
-
 initSpriteAttributes:
   ; 1. Copy the initial data into the RAM Shadow Buffer
   ld hl, init_sprite_attributes
