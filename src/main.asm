@@ -2,7 +2,10 @@ main:
   ld sp, $f380  ; ROM standard SP initialization (move to top-of-RAM)
 
   call boot
-  jp intro
+
+.main_loop:
+  call wait_vsync
+  jr .main_loop
 
 boot:
   ; COLOR 15,1,1
@@ -20,30 +23,14 @@ boot:
   ; CLICK OFF
   xor a
   ld (CLIKSW), a  ; Set Click Switch ($F3DB) to 0
+  ld (vsync_flag), a
+  ld (frame_count), a
 
-  ; SCREEN OFF
-  call DISSCR
-
-  ; Install VBlank hook
+  ; Install VBlank hook & configure VDP sprites
+  di
   call install_vblank_hook
-   
-  ; Clean VRAM page 1 for double buffering
-  ; Note: the following code (clear vram + wait vdp)
-  ;   takes around 64.4 milliseconds.
-  ld a, 1
-  call clear_vram_page
-
-  ; Set sprite size
   call enable_16x16_sprites
+  ei
 
-  ; Load sprites patterns and colors
-  call loadSpritePatterns
-  call loadSpriteColors
-
-  ; Load tiles
-  call loadTilesheet
-  
-  ; Test tiles
-  call testTilesheet
+  call clear_all_sprites
   ret
-
